@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hướng dẫn DVC – Phường Cái Răng</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --navy: #0F2A52;
+    --navy-mid: #1A3D6E;
+    --green: #1DB56A;
+    --green-light: #E8F8F0;
+    --green-dark: #159A58;
+    --gray-bg: #F5F7FA;
+    --gray-line: #E2E8F0;
+    --gray-text: #64748B;
+    --white: #FFFFFF;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(15,42,82,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--gray-bg);
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    background: var(--navy);
+    padding: 18px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .header-icon {
+    width: 40px; height: 40px;
+    background: var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-icon svg { width: 22px; height: 22px; fill: white; }
+  .header-title { color: white; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .header-sub { color: rgba(255,255,255,0.55); font-size: 11px; font-weight: 400; }
+
+  /* ── MAIN CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: calc(100% - 32px);
+    max-width: 420px;
+    margin: 20px 16px;
+    overflow: hidden;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    padding: 16px 20px 0;
+  }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--gray-text); margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px; background: var(--gray-line); border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--green);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── SCREEN ── */
+  .screen { display: none; padding: 20px; }
+  .screen.active { display: block; }
+
+  .step-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 99px;
+    margin-bottom: 12px;
+    letter-spacing: 0.3px;
+  }
+  .step-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+  }
+
+  .screen h2 {
+    font-size: 20px; font-weight: 800;
+    color: var(--navy); line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .screen p {
+    font-size: 14px; color: var(--gray-text);
+    line-height: 1.65; margin-bottom: 16px;
+  }
+
+  /* ── VISUAL BLOCK ── */
+  .visual {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .visual-icon {
+    width: 52px; height: 52px; flex-shrink: 0;
+    background: rgba(29,181,106,0.18);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .visual-icon svg { width: 28px; height: 28px; }
+  .visual-text { color: white; }
+  .visual-text strong { font-size: 15px; font-weight: 700; display: block; margin-bottom: 3px; }
+  .visual-text span { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px; color: var(--navy);
+    line-height: 1.6;
+  }
+  .info-box strong { color: var(--green-dark); }
+
+  /* ── WARNING BOX ── */
+  .warn-box {
+    background: #FFF8E1;
+    border-left: 3px solid #F59E0B;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 13px; color: #78400A;
+    line-height: 1.6;
+  }
+
+  /* ── STEP LIST ── */
+  .step-list { list-style: none; margin-bottom: 16px; }
+  .step-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-line);
+    font-size: 13px; color: var(--navy); line-height: 1.5;
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-num {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: var(--navy); color: white;
+    border-radius: 50%; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+
+  /* ── CHOICE CARDS ── */
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .choice-btn {
+    background: var(--white);
+    border: 2px solid var(--gray-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.2s; text-align: left;
+  }
+  .choice-btn:hover, .choice-btn:active {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .choice-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: var(--gray-bg);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .choice-label { font-size: 14px; font-weight: 600; color: var(--navy); }
+  .choice-sub { font-size: 11px; color: var(--gray-text); margin-top: 2px; }
+  .choice-arrow { margin-left: auto; color: var(--gray-text); font-size: 18px; }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 10px; margin-top: 4px; }
+  .btn {
+    flex: 1; padding: 14px;
+    border-radius: 12px; border: none;
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--green); color: white;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-secondary {
+    background: var(--gray-bg); color: var(--navy);
+    border: 2px solid var(--gray-line);
+  }
+  .btn-call {
+    background: var(--navy); color: white;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; padding: 14px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; width: 100%; margin-top: 10px;
+  }
+  .btn-restart {
+    background: transparent; color: var(--green);
+    border: 2px solid var(--green);
+    width: 100%; margin-top: 10px;
+  }
+
+  /* ── SUCCESS ── */
+  .success-icon {
+    width: 72px; height: 72px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    box-shadow: 0 0 0 12px var(--green-light);
+  }
+  .success-icon svg { width: 36px; height: 36px; fill: white; }
+  .success-center { text-align: center; padding: 8px 0 16px; }
+
+  /* ── HOME ── */
+  .home-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 28px 20px 24px;
+    text-align: center;
+  }
+  .home-logo {
+    width: 60px; height: 60px;
+    background: var(--green);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: 0 4px 16px rgba(29,181,106,0.4);
+  }
+  .home-logo svg { width: 32px; height: 32px; fill: white; }
+  .home-hero h1 { color: white; font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .home-hero p { color: rgba(255,255,255,0.65); font-size: 13px; line-height: 1.5; }
+  .home-body { padding: 20px; }
+  .home-body > p { font-size: 13px; color: var(--gray-text); margin-bottom: 14px; font-weight: 600; }
+
+  /* ── FOOTER NOTE ── */
+  .footer-note {
+    text-align: center;
+    font-size: 11px; color: var(--gray-text);
+    padding: 0 20px 20px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </div>
+  <div>
+    <div class="header-title">DVC Trực tuyến – Phường Cái Răng</div>
+    <div class="header-sub">Cần Thơ · dichvucong.gov.vn</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MÀN HÌNH 0: TRANG CHỦ
+══════════════════════════════════════ -->
+<div class="card" id="cardMain">
+
+  <!-- HOME -->
+  <div class="screen active" id="s0">
+    <div class="home-hero">
+      <div class="home-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      </div>
+      <h1>Nộp hồ sơ<br>không cần ra phường</h1>
+      <p>Hướng dẫn từng bước · Chỉ 10 phút<br>Hoàn toàn miễn phí</p>
+    </div>
+    <div class="home-body">
+      <p>Bạn cần làm thủ tục gì?</p>
+      <div class="choices">
+        <button class="choice-btn" onclick="goTo('s_vneid_intro')">
+          <div class="choice-icon">📱</div>
+          <div>
+            <div class="choice-label">Tôi chưa có tài khoản VNeID</div>
+            <div class="choice-sub">Bắt đầu từ đầu – tạo tài khoản trước</div>
+          </div>
+          <div class="choice-arrow">›</div>
+        </button>
+        <button class="choice-btn" onclick="goTo('s_dvc_intro')">
+          <div class="choice-icon">💻</div>
+          <div>
+            <div class="choice-label">Tôi đã có VNeID, muốn nộp hồ sơ</div>
+            <div class="choice-sub">Bỏ qua bước tạo tài khoản</div>
+          </div>
+          <div class="choice-arrow">›</div>
+        </button>
+        <button class="choice-btn" onclick="goTo('s_chontthc')">
+          <div class="choice-icon">📋</div>
+          <div>
+            <div class="choice-label">Tôi muốn xem các thủ tục phổ biến</div>
+            <div class="choice-sub">Khai sinh, kết hôn, hộ khẩu…</div>
+          </div>
+          <div class="choice-arrow">›</div>
+        </button>
+      </div>
+    </div>
+    <div class="footer-note">
+      Hỗ trợ trực tiếp: <strong>02923 845 009</strong><br>
+      Trung tâm hành chính công Phường Cái Răng
+    </div>
+  </div>
+
+  <!-- ══ CHẶNG 1: VNEID ══ -->
+
+  <!-- Giới thiệu VNeID -->
+  <div class="screen" id="s_vneid_intro">
+    <div class="step-badge">Chặng 1 / 2 &nbsp;·&nbsp; VNeID</div>
+    <h2>Tạo tài khoản VNeID</h2>
+    <p>VNeID là chìa khóa số để đăng nhập mọi dịch vụ công. Chỉ cần làm <strong>một lần duy nhất</strong>.</p>
+    <div class="visual">
+      <div class="visual-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1DB56A" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <div class="visual-text">
+        <strong>4 bước ngắn</strong>
+        <span>Tải app → Đăng nhập → Xử lý mật khẩu (nếu cần) → Thiết lập xong</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s0')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_vneid_1')">Bắt đầu →</button>
+    </div>
+  </div>
+
+  <!-- VNeID Bước 1 -->
+  <div class="screen" id="s_vneid_1">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 1 · Bước 1/4</span><span>25%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 1</div>
+    <h2>Tải ứng dụng VNeID</h2>
+    <p>Mở kho ứng dụng trên điện thoại, tìm kiếm <strong>"VNeID"</strong> và nhấn tải về.</p>
+    <div class="info-box">
+      📱 <strong>Android:</strong> CH Play (Google Play Store)<br>
+      🍎 <strong>iPhone:</strong> App Store<br><br>
+      Nhà phát hành chính thức: <strong>Bộ Công an Việt Nam</strong>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_vneid_intro')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_vneid_2')">Đã tải xong →</button>
+    </div>
+  </div>
+
+  <!-- VNeID Bước 2 -->
+  <div class="screen" id="s_vneid_2">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 1 · Bước 2/4</span><span>50%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 2</div>
+    <h2>Đăng nhập VNeID</h2>
+    <p>Mở app VNeID, chọn <strong>"Đăng nhập bằng CCCD"</strong>, nhập:</p>
+    <ul class="step-list">
+      <li><span class="step-num">1</span>Số căn cước công dân (12 chữ số)</li>
+      <li><span class="step-num">2</span>Mật khẩu đã đăng ký trước đó</li>
+      <li><span class="step-num">3</span>Nhấn nút <strong>Đăng nhập</strong></li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_vneid_1')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_vneid_3')">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- VNeID Bước 3 – quên mật khẩu -->
+  <div class="screen" id="s_vneid_3">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 1 · Bước 3/4</span><span>75%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 3</div>
+    <h2>Quên mật khẩu?</h2>
+    <p>Nếu không nhớ mật khẩu, không cần lo — có thể đặt lại ngay trên app.</p>
+    <div class="info-box">
+      Chọn <strong>"Quên mật khẩu"</strong> → Nhập số CCCD và số điện thoại chính chủ → Nhận mã OTP → Đặt mật khẩu mới.
+    </div>
+    <div class="warn-box">
+      ⚠️ Số điện thoại phải là số đã đăng ký với CCCD. Nếu không nhận được OTP, liên hệ Công an phường để được hỗ trợ.
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_vneid_2')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_vneid_4')">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- VNeID Bước 4 – thành công -->
+  <div class="screen" id="s_vneid_4">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 1 · Bước 4/4</span><span>100%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div style="height:20px"></div>
+    <div class="success-center">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <h2>Tài khoản VNeID<br>đã sẵn sàng! 🎉</h2>
+      <p>Chặng 1 hoàn tất. Bạn đã có chìa khóa số để nộp hồ sơ mọi lúc mọi nơi.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_vneid_3')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_intro')">Nộp hồ sơ ngay →</button>
+    </div>
+  </div>
+
+  <!-- ══ CHẶNG 2: DVC ══ -->
+
+  <!-- Giới thiệu DVC -->
+  <div class="screen" id="s_dvc_intro">
+    <div class="step-badge">Chặng 2 / 2 &nbsp;·&nbsp; Nộp hồ sơ</div>
+    <h2>Nộp hồ sơ trực tuyến</h2>
+    <p>Hoàn thành thủ tục hành chính ngay tại nhà trong <strong>7 bước</strong>, không cần xếp hàng.</p>
+    <div class="visual">
+      <div class="visual-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1DB56A" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 18 15 15"/><line x1="12" y1="12" x2="12" y2="18"/></svg>
+      </div>
+      <div class="visual-text">
+        <strong>7 bước · ~10 phút</strong>
+        <span>Scan giấy tờ → Vào web → Đăng nhập VNeID → Chọn thủ tục → Chọn phường → Điền form → Nộp</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s0')">← Trang chủ</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_1')">Bắt đầu →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 1 -->
+  <div class="screen" id="s_dvc_1">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 1/7</span><span>14%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:14%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 1</div>
+    <h2>Chuẩn bị hồ sơ</h2>
+    <p>Chuẩn bị đầy đủ giấy tờ cần thiết, sau đó <strong>scan hoặc chụp ảnh rõ nét</strong>.</p>
+    <div class="info-box">
+      📄 Định dạng chấp nhận: <strong>PDF hoặc JPG/PNG</strong><br>
+      📏 Dung lượng tối đa: thường <strong>2MB / file</strong><br>
+      💡 Mẹo: dùng app <em>CamScanner</em> hoặc camera điện thoại chụp trên nền phẳng, đủ sáng
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_intro')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_2')">Đã chuẩn bị xong →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 2 -->
+  <div class="screen" id="s_dvc_2">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 2/7</span><span>28%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:28%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 2</div>
+    <h2>Truy cập Cổng DVC Quốc gia</h2>
+    <p>Mở trình duyệt, vào địa chỉ:</p>
+    <div class="info-box" style="text-align:center; font-size:16px; font-weight:700; letter-spacing:0.5px;">
+      🌐 dichvucong.gov.vn
+    </div>
+    <p>Nhấn nút <strong>Đăng nhập</strong> ở góc trên bên phải trang.</p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_1')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_3')">Đã vào trang →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 3 -->
+  <div class="screen" id="s_dvc_3">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 3/7</span><span>43%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:43%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 3</div>
+    <h2>Đăng nhập bằng VNeID</h2>
+    <p>Tại trang đăng nhập, chọn <strong>"Công dân tài khoản định danh điện tử VNeID"</strong>.</p>
+    <div class="info-box">
+      Có 2 cách đăng nhập:<br><br>
+      📱 <strong>Quét mã QR:</strong> Mở app VNeID → Quét QR hiện trên màn hình máy tính<br><br>
+      🔑 <strong>Nhập mật khẩu:</strong> Nhập số CCCD + mật khẩu VNeID trực tiếp
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_2')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_4')">Đã đăng nhập →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 4 -->
+  <div class="screen" id="s_dvc_4">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 4/7</span><span>57%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:57%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 4</div>
+    <h2>Chọn thủ tục hành chính</h2>
+    <p>Tìm và chọn thủ tục phù hợp với nhu cầu của bạn.</p>
+    <div class="choices" style="margin-bottom:12px;">
+      <div class="choice-btn" style="cursor:default; padding:10px 14px;">
+        <div class="choice-icon">👶</div>
+        <div><div class="choice-label">Đăng ký khai sinh</div></div>
+      </div>
+      <div class="choice-btn" style="cursor:default; padding:10px 14px;">
+        <div class="choice-icon">💍</div>
+        <div><div class="choice-label">Đăng ký kết hôn</div></div>
+      </div>
+      <div class="choice-btn" style="cursor:default; padding:10px 14px;">
+        <div class="choice-icon">🏠</div>
+        <div><div class="choice-label">Thủ tục hộ khẩu</div></div>
+      </div>
+    </div>
+    <p style="font-size:12px; color:var(--gray-text);">…và nhiều thủ tục khác trên cổng DVC.</p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_3')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_5')">Đã chọn →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 5 -->
+  <div class="screen" id="s_dvc_5">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 5/7</span><span>71%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:71%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 5 · Quan trọng</div>
+    <h2>Chọn cơ quan thực hiện</h2>
+    <p>Đây là bước <strong>quan trọng nhất</strong> — chọn sai phường hồ sơ sẽ không đến đúng nơi.</p>
+    <ul class="step-list">
+      <li><span class="step-num">1</span>Tỉnh/Thành phố → chọn <strong>Thành phố Cần Thơ</strong></li>
+      <li><span class="step-num">2</span>Quận/Huyện → chọn <strong>Quận Cái Răng</strong></li>
+      <li><span class="step-num">3</span>Phường/Xã → chọn <strong>Phường Cái Răng</strong></li>
+      <li><span class="step-num">4</span>Nhấn <strong>Đồng ý</strong> để xác nhận</li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_4')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_6')">Đã chọn đúng →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 6 -->
+  <div class="screen" id="s_dvc_6">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 6/7</span><span>86%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:86%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 6</div>
+    <h2>Khai báo thông tin</h2>
+    <p>Chọn <strong>"Nộp trực tuyến"</strong> → Điền đầy đủ thông tin theo biểu mẫu → Nhấn <strong>"Tiếp tục"</strong>.</p>
+    <div class="info-box">
+      💡 Thông tin cá nhân cơ bản (họ tên, ngày sinh, địa chỉ) thường được tự động điền từ VNeID — bạn chỉ cần kiểm tra lại cho đúng.
+    </div>
+    <div class="warn-box">
+      ⚠️ Điền chính xác, tránh viết tắt. Sai thông tin có thể khiến hồ sơ bị từ chối.
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s_dvc_5')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_7')">Đã điền xong →</button>
+    </div>
+  </div>
+
+  <!-- DVC Bước 7 – hoàn tất -->
+  <div class="screen" id="s_dvc_7">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Chặng 2 · Bước 7/7</span><span>100%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="step-badge">Bước 7 · Bước cuối</div>
+    <h2>Hoàn tất nộp hồ sơ</h2>
+    <ul class="step-list">
+      <li><span class="step-num">1</span>Đính kèm các giấy tờ đã scan/chụp ảnh</li>
+      <li><span class="step-num">2</span>Nhập mã xác nhận OTP gửi về điện thoại</li>
+      <li><span class="step-num">3</span>Nhấn <strong>"Nộp hồ sơ"</strong></li>
+      <li><span class="step-num">4</span>Lưu lại <strong>mã hồ sơ</strong> để theo dõi tiến trình</li>
+    </ul>
+    <div class="success-center" style="padding-top:16px;">
+      <div class="success-icon" style="width:60px;height:60px;">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <p style="margin-top:12px;">Hồ sơ đã được gửi đi. Bạn sẽ nhận thông báo kết quả qua điện thoại hoặc email đã đăng ký.</p>
+    </div>
+    <a class="btn-call" href="tel:02923845009">
+      📞 Gọi hỗ trợ: 02923 845 009
+    </a>
+    <button class="btn btn-restart" onclick="goTo('s0')">⟳ Quay về trang chủ</button>
+  </div>
+
+  <!-- ══ THỦ TỤC PHỔ BIẾN ══ -->
+  <div class="screen" id="s_chontthc">
+    <div class="step-badge">Tham khảo</div>
+    <h2>Thủ tục phổ biến</h2>
+    <p>Các thủ tục thường gặp tại Phường Cái Răng.</p>
+    <ul class="step-list">
+      <li><span class="step-num">👶</span>Đăng ký khai sinh cho con</li>
+      <li><span class="step-num">💍</span>Đăng ký kết hôn</li>
+      <li><span class="step-num">🏠</span>Đăng ký thường trú / tạm trú</li>
+      <li><span class="step-num">📜</span>Cấp bản sao giấy tờ hộ tịch</li>
+      <li><span class="step-num">🎓</span>Xác nhận hồ sơ học bổng / học sinh</li>
+      <li><span class="step-num">🪪</span>Xác nhận cư trú (thay sổ hộ khẩu)</li>
+    </ul>
+    <div class="info-box">
+      Tất cả thủ tục trên đều có thể nộp trực tuyến tại <strong>dichvucong.gov.vn</strong>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo('s0')">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goTo('s_dvc_intro')">Nộp hồ sơ ngay →</button>
+    </div>
+  </div>
+
+</div><!-- end card -->
+
+<script>
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    var target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      // Scroll card to top
+      document.getElementById('cardMain').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+</script>
+</body>
+</html>
